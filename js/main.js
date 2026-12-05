@@ -76,78 +76,143 @@ orderForm.addEventListener('submit', (event) => {
 }); 
 
 
-console.log('JavaScript подключён');
+console.log('Практическая работа №16 подключена');
 
-console.table(product);
+console.table(products);
 
-// Функция форматирования цены
-function formatPrice(price) {
-  return `${price} руб.`;
+// Получение названий товаров
+function getProductTitles(products) {
+  return products.map((product) => product.title);
 }
 
-// Функция расчёта размера скидки
-function calculateDiscount(price, discountPercent) {
-  return price * discountPercent / 100;
+// Получение товаров в наличии
+function getAvailableProducts(products) {
+  return products.filter((product) => product.isAvailable);
 }
 
-// Функция расчёта итоговой цены
-function calculateFinalPrice(price, discountPercent) {
-  const discountValue = calculateDiscount(price, discountPercent);
-  return price - discountValue;
-}
+// Поиск товаров по названию
+function searchProducts(products, query) {
+  const normalizedQuery = query.trim().toLowerCase();
 
-// Функция определения статуса товара
-function getProductStatus(product) {
-  if (product.isAvailable) {
-    return 'В наличии';
+  if (normalizedQuery === '') {
+    return products;
   }
 
-  return 'Нет в наличии';
+  return products.filter((product) => {
+    return product.title.toLowerCase().includes(normalizedQuery);
+  });
 }
 
-// Функция создания краткого описания товара
-function createProductSummary(product) {
-  const finalPrice = calculateFinalPrice(
-    product.price,
-    product.discountPercent
-  );
+// Фильтрация по категории
+function filterProductsByCategory(products, category) {
+  if (category === 'all') {
+    return products;
+  }
 
-  const status = getProductStatus(product);
-
-  return `${product.title}: ${formatPrice(finalPrice)}. Статус: ${status}.`;
+  return products.filter((product) => {
+    return product.category === category;
+  });
 }
 
-// Получаем результаты функций
-const discountValue = calculateDiscount(
-  product.price,
-  product.discountPercent
+// Сортировка по цене
+function sortProductsByPrice(products, direction = 'asc') {
+  const productsCopy = [...products];
+
+  if (direction === 'desc') {
+    return productsCopy.sort((a, b) => b.price - a.price);
+  }
+
+  return productsCopy.sort((a, b) => a.price - b.price);
+}
+
+// Поиск товара по ID
+function findProductById(products, id) {
+  return products.find((product) => product.id === id);
+}
+
+// Расчёт общей стоимости
+function calculateTotalPrice(products) {
+  return products.reduce((sum, product) => {
+    return sum + product.price;
+  }, 0);
+}
+
+// Подсчёт товаров в наличии
+function countAvailableProducts(products) {
+  return products.filter((product) => product.isAvailable).length;
+}
+
+// Расчёт средней цены
+function calculateAveragePrice(products) {
+  if (products.length === 0) {
+    return 0;
+  }
+
+  const totalPrice = calculateTotalPrice(products);
+
+  return Math.round(totalPrice / products.length);
+}
+
+// Комбинирование поиска, фильтрации и сортировки
+function getPreparedProducts(products, query, category, sortDirection) {
+  let result = [...products];
+
+  result = searchProducts(result, query);
+  result = filterProductsByCategory(result, category);
+  result = sortProductsByPrice(result, sortDirection);
+
+  return result;
+}
+
+// Проверка функций в консоли
+console.log('Названия товаров:', getProductTitles(products));
+
+console.log('Товары в наличии:');
+console.table(getAvailableProducts(products));
+
+console.log('Результат поиска "самсунг":');
+console.table(searchProducts(products, 'самсунг'));
+
+console.log('Товары категории electronics:');
+console.table(filterProductsByCategory(products, 'electronics'));
+
+console.log('Сортировка по возрастанию цены:');
+console.table(sortProductsByPrice(products, 'asc'));
+
+console.log('Сортировка по убыванию цены:');
+console.table(sortProductsByPrice(products, 'desc'));
+
+const selectedProduct = findProductById(products, 3);
+
+if (selectedProduct) {
+  console.log('Найден товар:', selectedProduct.title);
+} else {
+  console.log('Товар не найден');
+}
+
+console.log('Общая стоимость товаров:', calculateTotalPrice(products));
+console.log('Товаров в наличии:', countAvailableProducts(products));
+console.log('Средняя цена:', calculateAveragePrice(products));
+
+console.log('Результат комбинированного поиска:');
+console.table(
+  getPreparedProducts(products, 'самсунг', 'electronics', 'asc')
 );
 
-const finalPrice = calculateFinalPrice(
-  product.price,
-  product.discountPercent
-);
-
-const productSummary = createProductSummary(product);
-
-// Проверяем результаты в консоли
-console.log('Название товара:', product.title);
-console.log('Обычная цена:', formatPrice(product.price));
-console.log('Размер скидки:', formatPrice(discountValue));
-console.log('Итоговая цена:', formatPrice(finalPrice));
-console.log('Статус товара:', getProductStatus(product));
-console.log('Описание товара:', productSummary);
-
-// Получаем элементы HTML
+// Вывод краткой статистики на страницу
 const messageElement = document.querySelector('.js-message');
 const productOutputElement = document.querySelector('.product-output');
 
-// Выводим сообщение на страницу
 if (messageElement) {
-  messageElement.textContent = 'JavaScript подключён корректно.';
+  messageElement.textContent =
+    'Массив товаров и функции обработки данных подключены.';
 }
 
-// Выводим описание товара на страницу
 if (productOutputElement) {
-  productOutputElement.textContent = productSummary;
+  productOutputElement.textContent = [
+    `Всего товаров: ${products.length}`,
+    `Товаров в наличии: ${countAvailableProducts(products)}`,
+    `Средняя цена: ${calculateAveragePrice(products)} руб.`,
+    `Результатов поиска "самсунг": ${searchProducts(products, 'самсунг').length}`
+  ].join('\n');
 }
